@@ -15,6 +15,8 @@ services:
       - "--web.console.templates=/etc/prometheus/consoles"
       - "--storage.tsdb.retention.time=15d"
       - "--web.enable-lifecycle"
+      - "--web.enable-otlp-receiver"
+      - "--web.enable-remote-write-receiver"
     restart: unless-stopped
 
   # ── Loki: log aggregation ──
@@ -48,16 +50,41 @@ services:
   grafana:
     image: grafana/grafana:latest
     container_name: grafana
+    user: "0"
     ports:
       - "3000:3000"
     environment:
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=admin   # Change in production!
       - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_FEATURE_TOGGLES_ENABLE=exploreMergeTracesFromMultipleDatasources
     volumes:
       - grafana_data:/var/lib/grafana
-      - ./grafana/datasources:/etc/grafana/provisioning/datasources:ro
-      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/datasources:/etc/grafana/provisioning/datasources:rw
+      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards:rw
+    depends_on:
+      - prometheus
+      - loki
+      - tempo
+    restart: unless-stopped
+
+  # ── Telemetry Demo App: traces + metrics + logs ──
+  telemetry-app:
+    build: ./telemetry-app
+    container_name: telemetry-app
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - OTEL_SERVICE_NAME=telemetry-demo
+      - OTEL_NODE_EXPERIMENTAL_SDK_METRICS=true
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://tempo:4318
+      - OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://prometheus:9090/api/v1/otlp/v1/metrics
+      - OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=http://loki:3100/otlp
+    depends_on:
+      - tempo
+      - prometheus
+      - loki
     restart: unless-stopped
 
 volumes:

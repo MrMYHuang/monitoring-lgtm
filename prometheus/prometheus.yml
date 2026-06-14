@@ -2,6 +2,9 @@ global:
   scrape_interval: 15s
   evaluation_interval: 15s
 
+otlp:
+  translation_strategy: UnderscoreEscapingWithSuffixes
+
 scrape_configs:
   - job_name: "prometheus"
     static_configs:
@@ -9,4 +12,4 @@ scrape_configs:
 
   - job_name: "node"
     static_configs:
-      - targets: ["host.docker.internal:9100"] # Add if using node_exporter
+      - targets: ["host.docker.internal:9100"]

@@ -20,6 +20,7 @@ datasources:
     url: http://tempo:3200
     editable: true
     jsonData:
+      httpMethod: GET
       tracesToLogs:
         datasourceUid: "Loki"
         filterByTraceID: true
@@ -28,3 +29,9 @@ datasources:
       tracesToMetrics:
         datasourceUid: "Prometheus"
         traceToDuration: true
+      nodeGraph:
+        searching: true
+      search:
+        hide: false
+      lokiSearch:
+        datasourceUid: "Loki"
