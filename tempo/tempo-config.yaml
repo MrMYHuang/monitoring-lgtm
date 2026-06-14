@@ -1,0 +1,40 @@
+server:
+  http_listen_port: 3200
+
+distributor:
+  receivers:
+    otlp:
+      protocols:
+        grpc:
+          endpoint: "0.0.0.0:4317"
+        http:
+          endpoint: "0.0.0.0:4318"
+    zipkin:
+      endpoint: "0.0.0.0:9411"
+
+storage:
+  trace:
+    backend: local
+    local:
+      path: /tmp/grafana/tempo/blocks
+
+overrides:
+  defaults:
+    metrics_generator:
+      processors: [service-graphs, span-metrics]
+
+metrics_generator:
+  registry:
+    external_labels:
+      source: tempo
+      cluster: docker-compose
+  processor:
+    span_metrics:
+      dimensions:
+        - service.name
+        - span.status_code
+  storage:
+    path: /tmp/grafana/tempo/gen
+    remote_write:
+      - url: http://prometheus:9090/api/v1/write
+        remote_timeout: 30s
