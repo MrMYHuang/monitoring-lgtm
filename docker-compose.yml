@@ -67,13 +67,8 @@ services:
     container_name: telemetry-app
     ports:
       - "3001:3001"
-    environment:
-      - NODE_ENV=production
-      - OTEL_SERVICE_NAME=telemetry-demo
-      - OTEL_NODE_EXPERIMENTAL_SDK_METRICS=true
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://tempo:4318
-      - OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://mimir:9009/otlp/v1/metrics
-      - OTEL_EXPORTER_OTLP_LOGS_ENDPOINT=http://loki:3100/otlp
+    env_file:
+      - ./telemetry-app/.env
     depends_on:
       - tempo
       - mimir
