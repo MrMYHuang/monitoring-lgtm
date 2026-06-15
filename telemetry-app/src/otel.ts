@@ -15,7 +15,7 @@ import {
 
 const serviceName: string = process.env.OTEL_SERVICE_NAME || 'telemetry-demo';
 const traceEndpoint: string = process.env.OTEL_EXPORTER_OTLP_ENDPOINT || 'http://localhost:4318';
-const metricsEndpoint: string = process.env.OTEL_EXPORTER_OTLP_METRICS_ENDPOINT || 'http://localhost:9090/api/v1/otlp/v1/metrics';
+const metricsEndpoint: string = process.env.OTEL_EXPORTER_OTLP_METRICS_ENDPOINT || 'http://localhost:9009/otlp/v1/metrics';
 const logsEndpoint: string = process.env.OTEL_EXPORTER_OTLP_LOGS_ENDPOINT || 'http://localhost:3100/otlp';
 
 export class OTelNodeInstrumentations {
